@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Quotation | Solar Quotation Generator</title>
+    <style>
+        :root {
+            --solar-yellow: #FFD700;
+            --solar-orange: #FF8C00;
+            --eco-green: #4CAF50;
+            --dark-blue: #0A2463;
+            --light-gray: #F5F5F5;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-blue);
+        }
+
+        .navbar {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .logout-btn {
+            background-color: var(--solar-orange);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .form-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, var(--dark-blue), #1a3a8f);
+            color: white;
+            padding: 2rem;
+        }
+
+        .form-header h1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .form-content {
+            padding: 2rem;
+        }
+
+        .section {
+            margin-bottom: 2.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            color: var(--dark-blue);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--solar-orange);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-blue);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--solar-orange);
+        }
+
+        .appliance-item {
+            background-color: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--solar-orange);
+        }
+
+        .appliance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .appliance-header h3 {
+            color: var(--dark-blue);
+            margin: 0;
+        }
+
+        .remove-appliance {
+            background-color: #F44336;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-box {
+            background-color: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .summary-row.total {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--dark-blue);
+            border-bottom: 2px solid var(--dark-blue);
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--solar-orange);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--dark-blue);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #F44336;
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--dark-blue);
+            border: 2px solid var(--dark-blue);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .success {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+            border: 1px solid #C8E6C9;
+        }
+
+        .error {
+            background-color: #FFEBEE;
+            color: #D32F2F;
+            border: 1px solid #FFCDD2;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">Solar Quotation Generator</div>
+        <div class="nav-links">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="quotation-form.html"><i class="fas fa-plus-circle"></i> New Quotation</a>
+            <a href="appliance-calculator.html"><i class="fas fa-calculator"></i> Calculator</a>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+    
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <h1>Edit Quotation <span id="quoteIdDisplay">#--</span></h1>
+                <p>Update quotation details and system specifications</p>
+            </div>
+
+            <div class="form-content">
+                <!-- Messages -->
+                <div class="message success" id="successMessage" style="display: none;">
+                    <i class="fas fa-check-circle"></i> <span id="successText">Quotation updated successfully!</span>
+                </div>
+                <div class="message error" id="errorMessage" style="display: none;">
+                    <i class="fas fa-exclamation-circle"></i> <span id="errorText">Error occurred</span>
+                </div>
+
+                <!-- Customer Information -->
+                <div class="section">
+                    <h2 class="section-title">
+                        <i class="fas fa-user-circle"></i> Customer Information
+                    </h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="customerName">Full Name *</label>
+                            <input type="text" id="customerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerEmail">Email Address *</label>
+                            <input type="email" id="customerEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerPhone">Phone Number</label>
+                            <input type="tel" id="customerPhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="customerAddress">Address</label>
+                            <input type="text" id="customerAddress">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div class="section">
+                    <h2 class="section-title">
+                        <i class="fas fa-info-circle"></i> Quotation Status
+                    </h2>
+                    <div class="form-group" style="max-width: 300px;">
+                        <label for="status">Status</label>
+                        <select id="status">
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Appliances -->
+                <div class="section">
+                    <h2 class="section-title">
+                        <i class="fas fa-plug"></i> Appliances
+                    </h2>
+                    <div id="appliancesContainer">
+                        <!-- Appliances will be added here -->
+                    </div>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button type="button" class="btn btn-outline" onclick="addAppliance()">
+                            <i class="fas fa-plus"></i> Add Appliance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                <div class="summary-box">
+                    <h3 class="section-title">
+                        <i class="fas fa-calculator"></i> Quotation Summary
+                    </h3>
+                    <div class="summary-row">
+                        <span>Total Daily Consumption:</span>
+                        <span id="totalDaily">0 Wh</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Solar Panel Capacity:</span>
+                        <span id="panelCapacity">0 W</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Battery Capacity:</span>
+                        <span id="batteryCapacity">0 Ah</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Estimated Cost:</span>
+                        <span id="totalCost">$0.00</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button type="button" class="btn btn-primary" onclick="updateQuotation()">
+                        <i class="fas fa-save"></i> Update Quotation
+                    </button>
+                    <a href="dashboard.html" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="button" class="btn btn-danger" onclick="deleteQuotation()">
+                        <i class="fas fa-trash"></i> Delete Quotation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let applianceCount = 0;
+        let currentQuotationId = null;
+        
+        // Get quotation ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const quotationId = urlParams.get('id') || 1;
+        currentQuotationId = quotationId;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Setup logout button
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+            });
+            
+            // Initialize form
+            document.getElementById('quoteIdDisplay').textContent = '#' + quotationId;
+            loadQuotationData(quotationId);
+        });
+        
+        function loadQuotationData(id) {
+            // Sample data
+            const sampleQuotation = {
+                id: id,
+                customer_name: "John Smith",
+                customer_email: "john@example.com",
+                customer_phone: "+1 (234) 567-8900",
+                customer_address: "123 Main Street, New York",
+                status: "approved",
+                appliances: [
+                    { name: "Refrigerator", quantity: 1, watts: 150, hours: 24 },
+                    { name: "LED Lights", quantity: 10, watts: 10, hours: 6 },
+                    { name: "Television", quantity: 1, watts: 100, hours: 5 }
+                ],
+                total_amount: 7635.00
+            };
+            
+            // Fill form with data
+            document.getElementById('customerName').value = sampleQuotation.customer_name;
+            document.getElementById('customerEmail').value = sampleQuotation.customer_email;
+            document.getElementById('customerPhone').value = sampleQuotation.customer_phone;
+            document.getElementById('customerAddress').value = sampleQuotation.customer_address;
+            document.getElementById('status').value = sampleQuotation.status;
+            
+            // Add appliances
+            sampleQuotation.appliances.forEach(appliance => {
+                addAppliance(appliance.name, appliance.quantity, appliance.watts, appliance.hours);
+            });
+            
+            calculateTotals();
+        }
+        
+        function addAppliance(name = '', quantity = 1, watts = 100, hours = 8) {
+            applianceCount++;
+            
+            const applianceDiv = document.createElement('div');
+            applianceDiv.className = 'appliance-item';
+            applianceDiv.id = 'appliance_' + applianceCount;
+            
+            applianceDiv.innerHTML = `
+                <div class="appliance-header">
+                    <h3>Appliance #${applianceCount}</h3>
+                    <button type="button" class="remove-appliance" onclick="removeAppliance(${applianceCount})">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Appliance Name</label>
+                        <input type="text" class="appliance-name" value="${name}" 
+                               oninput="calculateTotals()" placeholder="e.g., Refrigerator">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" class="appliance-quantity" min="1" value="${quantity}" 
+                               oninput="calculateTotals()">
+                    </div>
+                    <div class="form-group">
+                        <label>Power (Watts)</label>
+                        <input type="number" class="appliance-watts" min="1" value="${watts}" 
+                               oninput="calculateTotals()">
+                    </div>
+                    <div class="form-group">
+                        <label>Hours per Day</label>
+                        <input type="number" class="appliance-hours" min="1" max="24" value="${hours}" 
+                               oninput="calculateTotals()">
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('appliancesContainer').appendChild(applianceDiv);
+            calculateTotals();
+        }
+        
+        function removeAppliance(id) {
+            const appliance = document.getElementById('appliance_' + id);
+            if (appliance && document.querySelectorAll('.appliance-item').length > 1) {
+                appliance.remove();
+                calculateTotals();
+            }
+        }
+        
+        function calculateTotals() {
+            const appliances = document.querySelectorAll('.appliance-item');
+            let totalWatts = 0;
+            let totalWattHours = 0;
+            
+            appliances.forEach(appliance => {
+                const quantity = parseInt(appliance.querySelector('.appliance-quantity').value) || 0;
+                const watts = parseInt(appliance.querySelector('.appliance-watts').value) || 0;
+                const hours = parseInt(appliance.querySelector('.appliance-hours').value) || 0;
+                
+                totalWatts += quantity * watts;
+                totalWattHours += quantity * watts * hours;
+            });
+            
+            // Calculations
+            const panelCapacity = Math.ceil(totalWattHours / 5 * 1.3);
+            const batteryAh = Math.ceil((totalWattHours * 2) / (12 * 0.8));
+            const panelCost = panelCapacity * 2.5;
+            const batteryCost = batteryAh * 1.8;
+            const inverterCost = totalWatts * 0.8;
+            const installationCost = 1000;
+            const totalCost = panelCost + batteryCost + inverterCost + installationCost;
+            
+            // Update display
+            document.getElementById('totalDaily').textContent = totalWattHours.toLocaleString() + ' Wh';
+            document.getElementById('panelCapacity').textContent = panelCapacity.toLocaleString() + ' W';
+            document.getElementById('batteryCapacity').textContent = batteryAh.toLocaleString() + ' Ah @ 12V';
+            document.getElementById('totalCost').textContent = '$' + totalCost.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+        
+        async function updateQuotation() {
+            // Validate
+            const customerName = document.getElementById('customerName').value.trim();
+            const customerEmail = document.getElementById('customerEmail').value.trim();
+            
+            if (!customerName || !customerEmail) {
+                showError('Please fill in customer name and email');
+                return;
+            }
+            
+            // Get appliances
+            const appliances = [];
+            document.querySelectorAll('.appliance-item').forEach(appliance => {
+                appliances.push({
+                    name: appliance.querySelector('.appliance-name').value,
+                    quantity: parseInt(appliance.querySelector('.appliance-quantity').value),
+                    watts: parseInt(appliance.querySelector('.appliance-watts').value),
+                    hours: parseInt(appliance.querySelector('.appliance-hours').value)
+                });
+            });
+            
+            if (appliances.length === 0) {
+                showError('Please add at least one appliance');
+                return;
+            }
+            
+            // Prepare data
+            const quotationData = {
+                customer_name: customerName,
+                customer_email: customerEmail,
+                customer_phone: document.getElementById('customerPhone').value.trim(),
+                customer_address: document.getElementById('customerAddress').value.trim(),
+                status: document.getElementById('status').value,
+                appliances: appliances,
+                total_amount: parseFloat(document.getElementById('totalCost').textContent.replace('$', '').replace(',', ''))
+            };
+            
+            try {
+                showMessage('Updating quotation...', false);
+                
+                // Simulate API call
+                setTimeout(() => {
+                    showSuccess('Quotation updated successfully!');
+                    
+                    // Redirect back to dashboard after delay
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                }, 1000);
+                
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+        
+        function deleteQuotation() {
+            if (!confirm(`Are you sure you want to delete quotation #${currentQuotationId}?\n\nThis action cannot be undone.`)) {
+                return;
+            }
+            
+            alert(`Quotation #${currentQuotationId} would be deleted.\n\nIn a real application, this would call the DELETE API endpoint.`);
+            
+            // Simulate delete and redirect
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1000);
+        }
+        
+        function showMessage(text, isSuccess = true) {
+            if (isSuccess) {
+                document.getElementById('successText').textContent = text;
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('errorMessage').style.display = 'none';
+            } else {
+                document.getElementById('errorText').textContent = text;
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+            }
+        }
+        
+        function showSuccess(text) {
+            showMessage(text, true);
+        }
+        
+        function showError(text) {
+            showMessage(text, false);
+        }
+    </script>
+    <script src="js/api.js"></script>
+</body>
+</html>

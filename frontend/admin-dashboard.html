@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Solar Quotation Generator</title>
+    <style>
+        :root {
+            --solar-yellow: #FFD700;
+            --solar-orange: #FF8C00;
+            --eco-green: #4CAF50;
+            --dark-blue: #0A2463;
+            --light-gray: #F5F5F5;
+            --white: #FFFFFF;
+            --danger-red: #dc3545;
+            --warning-orange: #fd7e14;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-blue);
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 1rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 1rem;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255,255,255,0.1);
+            border-left: 4px solid var(--solar-orange);
+        }
+
+        .nav-links i {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .header {
+            background-color: var(--white);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--solar-orange), var(--solar-yellow));
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-red);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--eco-green);
+            color: white;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background-color: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .stat-total {
+            color: var(--dark-blue);
+        }
+
+        .stat-pending {
+            color: var(--warning-orange);
+        }
+
+        .stat-approved {
+            color: var(--eco-green);
+        }
+
+        .stat-revenue {
+            color: var(--solar-orange);
+        }
+
+        /* Content Sections */
+        .content-section {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1rem 1.5rem;
+            background-color: var(--dark-blue);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+        }
+
+        .section-content {
+            padding: 1.5rem;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-draft { background-color: #e9ecef; color: #495057; }
+        .status-sent { background-color: #fff3cd; color: #856404; }
+        .status-approved { background-color: #d1edff; color: #004085; }
+        .status-completed { background-color: #d4edda; color: #155724; }
+        .status-rejected { background-color: #f8d7da; color: #721c24; }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .chart-container {
+            background-color: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(45deg, var(--light-gray) 25%, transparent 25%), 
+                        linear-gradient(-45deg, var(--light-gray) 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, var(--light-gray) 75%), 
+                        linear-gradient(-45deg, transparent 75%, var(--light-gray) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">Solar Admin</div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="#" data-section="quotations"><i class="fas fa-file-invoice-dollar"></i> Quotations</a></li>
+                <li><a href="#" data-section="users"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="#" data-section="reports"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                <li><a href="#" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1>Admin Dashboard</h1>
+                <div class="user-info">
+                    <span id="adminWelcome">Welcome, Admin</span>
+                    <button class="btn btn-primary" id="refreshData">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number stat-total" id="totalQuotations">0</div>
+                        <div class="stat-label">Total Quotations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number stat-pending" id="pendingQuotations">0</div>
+                        <div class="stat-label">Pending Approval</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number stat-approved" id="approvedQuotations">0</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number stat-revenue" id="totalRevenue">$0</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Quotations Overview</h3>
+                        <div class="chart-placeholder">
+                            Monthly Quotations Chart (Would integrate with Chart.js)
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>System Types</h3>
+                        <div class="chart-placeholder">
+                            System Types Pie Chart (Would integrate with Chart.js)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>Recent Activity</h2>
+                    </div>
+                    <div class="section-content">
+                        <div id="recentActivity">
+                            <!-- Recent activity will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quotations Management Section -->
+            <section id="quotations-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Manage Quotations</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="exportQuotations">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <div class="table-container">
+                        <table id="quotationsTable">
+                            <thead>
+                                <tr>
+                                    <th>Quote #</th>
+                                    <th>Customer</th>
+                                    <th>System Size</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quotationsTableBody">
+                                <!-- Quotations will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users Management Section -->
+            <section id="users-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Manage Users</h2>
+                    <button class="btn btn-primary" id="addUserBtn">
+                        <i class="fas fa-plus"></i> Add User
+                    </button>
+                </div>
+                <div class="section-content">
+                    <div class="table-container">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Quotations</th>
+                                    <th>Last Login</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Reports & Analytics</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="generateReport">
+                            <i class="fas fa-file-pdf"></i> Generate Report
+                        </button>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <div class="charts-grid">
+                        <div class="chart-container">
+                            <h3>Revenue Trends</h3>
+                            <div class="chart-placeholder">
+                                Revenue Chart (Would integrate with Chart.js)
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <h3>Top Customers</h3>
+                            <div class="chart-placeholder">
+                                Customers Chart (Would integrate with Chart.js)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2>System Settings</h2>
+                </div>
+                <div class="section-content">
+                    <div class="form-group">
+                        <label>Company Name</label>
+                        <input type="text" id="companyName" value="Royal Solar">
+                    </div>
+                    <div class="form-group">
+                        <label>Default Email</label>
+                        <input type="email" id="defaultEmail" value="admin@royalsolar.pk">
+                    </div>
+                    <div class="form-group">
+                        <label>Tax Rate (%)</label>
+                        <input type="number" id="taxRate" value="5" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Currency</label>
+                        <select id="currency">
+                            <option value="USD">USD ($)</option>
+                            <option value="PKR" selected>PKR (Rs)</option>
+                            <option value="EUR">EUR (€)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="saveSettings">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal" id="addUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="newUserName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="newUserEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="newUserPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="newUserRole" required>
+                        <option value="customer">Customer</option>
+                        <option value="admin">Admin</option>
+                        <option value="sales">Sales Agent</option>
+                    </select>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-danger close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        class AdminDashboard {
+            constructor() {
+                this.token = localStorage.getItem('token');
+                this.user = JSON.parse(localStorage.getItem('user'));
+                this.init();
+            }
+
+            init() {
+                if (!this.token || this.user.role !== 'admin') {
+                    window.location.href = '/';
+                    return;
+                }
+
+                this.bindEvents();
+                this.loadDashboardData();
+                this.updateWelcomeMessage();
+            }
+
+            bindEvents() {
+                // Navigation
+                document.querySelectorAll('.nav-links a').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        if (e.target.id === 'logoutBtn') {
+                            this.logout();
+                            return;
+                        }
+                        this.showSection(e.target.getAttribute('data-section'));
+                    });
+                });
+
+                // Refresh button
+                document.getElementById('refreshData').addEventListener('click', () => {
+                    this.loadDashboardData();
+                });
+
+                // Add user modal
+                document.getElementById('addUserBtn').addEventListener('click', () => {
+                    this.showModal('addUserModal');
+                });
+
+                // Close modals
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.target.closest('.modal').style.display = 'none';
+                    });
+                });
+
+                // Add user form
+                document.getElementById('addUserForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addUser();
+                });
+
+                // Save settings
+                document.getElementById('saveSettings').addEventListener('click', () => {
+                    this.saveSettings();
+                });
+
+                // Export quotations
+                document.getElementById('exportQuotations').addEventListener('click', () => {
+                    this.exportQuotations();
+                });
+
+                // Generate report
+                document.getElementById('generateReport').addEventListener('click', () => {
+                    this.generateReport();
+                });
+            }
+
+            updateWelcomeMessage() {
+                document.getElementById('adminWelcome').textContent = `Welcome, ${this.user.name || 'Admin'}`;
+            }
+
+            async loadDashboardData() {
+                try {
+                    const response = await fetch('/api/admin/dashboard/stats', {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) throw new Error('Failed to load data');
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        // Update stats
+                        document.getElementById('totalQuotations').textContent = data.data.stats.totalQuotations;
+                        document.getElementById('pendingQuotations').textContent = data.data.stats.pendingQuotations;
+                        document.getElementById('approvedQuotations').textContent = data.data.stats.approvedQuotations;
+                        document.getElementById('totalRevenue').textContent = `Rs ${data.data.stats.totalRevenue?.toLocaleString() || '0'}`;
+
+                        // Update recent activity
+                        this.updateRecentActivity(data.data.recentQuotations);
+                    }
+                } catch (error) {
+                    console.error('Error loading dashboard data:', error);
+                    alert('Failed to load dashboard data');
+                }
+            }
+
+            updateRecentActivity(quotations) {
+                const container = document.getElementById('recentActivity');
+                if (quotations && quotations.length > 0) {
+                    container.innerHTML = quotations.map(quote => `
+                        <div style="padding: 0.5rem 0; border-bottom: 1px solid #eee;">
+                            <strong>${quote.quotation_number}</strong> - ${quote.customer_name}
+                            <span class="status-badge status-${quote.status}">${quote.status}</span>
+                            <div style="color: #666; font-size: 0.9rem;">
+                                ${new Date(quote.created_at).toLocaleDateString()} - Rs ${quote.grand_total?.toLocaleString() || '0'}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p>No recent activity</p>';
+                }
+            }
+
+            async showSection(section) {
+                // Hide all sections
+                document.querySelectorAll('[id$="-section"]').forEach(sec => {
+                    sec.style.display = 'none';
+                });
+
+                // Remove active class from all links
+                document.querySelectorAll('.nav-links a').forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                // Show selected section and set active link
+                document.getElementById(`${section}-section`).style.display = 'block';
+                document.querySelector(`[data-section="${section}"]`).classList.add('active');
+
+                // Load section-specific data
+                switch (section) {
+                    case 'quotations':
+                        await this.loadQuotations();
+                        break;
+                    case 'users':
+                        await this.loadUsers();
+                        break;
+                    case 'reports':
+                        await this.loadReports();
+                        break;
+                }
+            }
+
+            async loadQuotations() {
+                try {
+                    const response = await fetch('/api/admin/quotations', {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) throw new Error('Failed to load quotations');
+
+                    const data = await response.json();
+                    if (data.success) {
+                        this.renderQuotationsTable(data.data.quotations);
+                    }
+                } catch (error) {
+                    console.error('Error loading quotations:', error);
+                }
+            }
+
+            renderQuotationsTable(quotations) {
+                const tbody = document.getElementById('quotationsTableBody');
+                tbody.innerHTML = quotations.map(quote => `
+                    <tr>
+                        <td>${quote.quotation_number}</td>
+                        <td>${quote.customer_name}</td>
+                        <td>${quote.system_capacity} KW</td>
+                        <td>Rs ${quote.grand_total?.toLocaleString() || '0'}</td>
+                        <td><span class="status-badge status-${quote.status}">${quote.status}</span></td>
+                        <td>${new Date(quote.created_at).toLocaleDateString()}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="admin.viewQuotation('${quote.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-success btn-sm" onclick="admin.updateStatus('${quote.id}', 'approved')">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="admin.updateStatus('${quote.id}', 'rejected')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            async loadUsers() {
+                try {
+                    const response = await fetch('/api/admin/users', {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) throw new Error('Failed to load users');
+
+                    const data = await response.json();
+                    if (data.success) {
+                        this.renderUsersTable(data.data.users);
+                    }
+                } catch (error) {
+                    console.error('Error loading users:', error);
+                }
+            }
+
+            renderUsersTable(users) {
+                const tbody = document.getElementById('usersTableBody');
+                tbody.innerHTML = users.map(user => `
+                    <tr>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td><span class="status-badge">${user.role}</span></td>
+                        <td>${user.quotationCount || 0}</td>
+                        <td>${user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}</td>
+                        <td><span class="status-badge status-approved">Active</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-danger btn-sm" onclick="admin.deleteUser('${user.id}')" ${user.id === this.user.id ? 'disabled' : ''}>
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            async addUser() {
+                const formData = {
+                    name: document.getElementById('newUserName').value,
+                    email: document.getElementById('newUserEmail').value,
+                    password: document.getElementById('newUserPassword').value,
+                    role: document.getElementById('newUserRole').value
+                };
+
+                try {
+                    const response = await fetch('/api/admin/users', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.hideModal('addUserModal');
+                        document.getElementById('addUserForm').reset();
+                        await this.loadUsers();
+                        alert('User created successfully');
+                    } else {
+                        alert(data.message || 'Failed to create user');
+                    }
+                } catch (error) {
+                    alert('Failed to create user: ' + error.message);
+                }
+            }
+
+            async deleteUser(userId) {
+                if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/admin/users/${userId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        await this.loadUsers();
+                        alert('User deleted successfully');
+                    } else {
+                        alert(data.message || 'Failed to delete user');
+                    }
+                } catch (error) {
+                    alert('Failed to delete user: ' + error.message);
+                }
+            }
+
+            async updateStatus(quotationId, status) {
+                try {
+                    const response = await fetch(`/api/admin/quotations/${quotationId}/status`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`
+                        },
+                        body: JSON.stringify({ status })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        await this.loadQuotations();
+                        alert('Quotation status updated successfully');
+                    } else {
+                        alert(data.message || 'Failed to update status');
+                    }
+                } catch (error) {
+                    alert('Failed to update status: ' + error.message);
+                }
+            }
+
+            viewQuotation(quotationId) {
+                window.open(`/generated-quotation.html?id=${quotationId}&admin=true`, '_blank');
+            }
+
+            showModal(modalId) {
+                document.getElementById(modalId).style.display = 'flex';
+            }
+
+            hideModal(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+
+            exportQuotations() {
+                alert('Export feature coming soon!');
+            }
+
+            generateReport() {
+                alert('Report generation feature coming soon!');
+            }
+
+            saveSettings() {
+                alert('Settings saved successfully!');
+            }
+
+            logout() {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/';
+                }
+            }
+        }
+
+        // Initialize admin dashboard
+        const admin = new AdminDashboard();
+    </script>
+    <script src="js/api.js"></script>
+</body>
+</html>

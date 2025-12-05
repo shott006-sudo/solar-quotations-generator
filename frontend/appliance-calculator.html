@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appliance Calculator | Solar Quotation Generator</title>
+    <style>
+        :root {
+            --solar-yellow: #FFD700;
+            --solar-orange: #FF8C00;
+            --eco-green: #4CAF50;
+            --dark-blue: #0A2463;
+            --light-gray: #F5F5F5;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-blue);
+        }
+
+        .navbar {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .logout-btn {
+            background-color: var(--solar-orange);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .calculator-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--dark-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-blue);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--solar-orange);
+            outline: none;
+        }
+
+        .appliance-category {
+            background-color: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--solar-orange);
+        }
+
+        .appliance-category h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: var(--dark-blue);
+        }
+
+        .appliance-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .appliance-single {
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: opacity 0.3s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--solar-orange), var(--solar-yellow));
+            color: white;
+            width: 100%;
+        }
+
+        .btn-success {
+            background-color: var(--eco-green);
+            color: white;
+        }
+
+        .result-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            display: none;
+            border-top: 4px solid var(--eco-green);
+        }
+
+        .result-card h2 {
+            color: var(--dark-blue);
+            margin-bottom: 1rem;
+        }
+
+        .system-size {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--eco-green);
+            margin: 1rem 0;
+        }
+
+        .recommendation {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .calculation-details {
+            background-color: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            text-align: left;
+        }
+
+        .calculation-details h4 {
+            margin-bottom: 1rem;
+            color: var(--dark-blue);
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .message.error {
+            background-color: #fee;
+            color: #dc3545;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .appliance-row {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 0 0.5rem;
+            }
+
+            .calculator-card, .result-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">Solar Quotation Generator</div>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="quotation-form.html">New Quotation</a>
+            <a href="#" class="active">Calculator</a>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+</nav>
+
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="calculator-card">
+            <h1>Appliance Calculator</h1>
+            <p class="subtitle">Enter details about your appliances to calculate the recommended solar system size.</p>
+            
+            <div id="message" class="message error"></div>
+
+            <form id="applianceForm">
+                <!-- Cooling Appliances -->
+                <div class="appliance-category">
+                    <h3><i class="fas fa-snowflake"></i> Cooling Appliances</h3>
+                    <div class="appliance-row">
+                        <div class="form-group">
+                            <label for="acCount">Air Conditioners (1.5 Ton)</label>
+                            <input type="number" id="acCount" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="acHours">Daily Usage (hours)</label>
+                            <input type="number" id="acHours" min="0" max="24" value="8">
+                        </div>
+                    </div>
+                    <div class="appliance-row">
+                        <div class="form-group">
+                            <label for="fridgeCount">Refrigerators</label>
+                            <input type="number" id="fridgeCount" min="0" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="fridgeSize">Size</label>
+                            <select id="fridgeSize">
+                                <option value="100">Small (150L - 100W)</option>
+                                <option value="150" selected>Medium (250L - 150W)</option>
+                                <option value="200">Large (400L - 200W)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lighting -->
+                <div class="appliance-category">
+                    <h3><i class="fas fa-lightbulb"></i> Lighting</h3>
+                    <div class="appliance-row">
+                        <div class="form-group">
+                            <label for="bulbCount">LED Bulbs</label>
+                            <input type="number" id="bulbCount" min="0" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="bulbWattage">Wattage per Bulb</label>
+                            <select id="bulbWattage">
+                                <option value="5">5W</option>
+                                <option value="7">7W</option>
+                                <option value="9" selected>9W</option>
+                                <option value="12">12W</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bulbHours">Daily Usage (hours)</label>
+                            <input type="number" id="bulbHours" min="0" max="24" value="6">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entertainment -->
+                <div class="appliance-category">
+                    <h3><i class="fas fa-tv"></i> Entertainment</h3>
+                    <div class="appliance-row">
+                        <div class="form-group">
+                            <label for="tvCount">Televisions</label>
+                            <input type="number" id="tvCount" min="0" value="2">
+                        </div>
+                        <div class="form-group">
+                            <label for="tvSize">Size & Wattage</label>
+                            <select id="tvSize">
+                                <option value="50">32-43" (50W)</option>
+                                <option value="80" selected>44-55" (80W)</option>
+                                <option value="120">56+" (120W)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tvHours">Daily Usage (hours)</label>
+                            <input type="number" id="tvHours" min="0" max="24" value="4">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kitchen Appliances -->
+                <div class="appliance-category">
+                    <h3><i class="fas fa-utensils"></i> Kitchen Appliances</h3>
+                    <div class="appliance-single">
+                        <label for="microwave">Microwave Oven (600W)</label>
+                        <input type="number" id="microwave" min="0" value="0">
+                    </div>
+                    <div class="appliance-single">
+                        <label for="blender">Blender (300W)</label>
+                        <input type="number" id="blender" min="0" value="0">
+                    </div>
+                    <div class="appliance-single">
+                        <label for="electricKettle">Electric Kettle (1500W)</label>
+                        <input type="number" id="electricKettle" min="0" value="0">
+                    </div>
+                </div>
+
+                <!-- Other Appliances -->
+                <div class="appliance-category">
+                    <h3><i class="fas fa-plug"></i> Other Appliances</h3>
+                    <div class="appliance-row">
+                        <div class="form-group">
+                            <label for="fanCount">Ceiling Fans (75W)</label>
+                            <input type="number" id="fanCount" min="0" value="3">
+                        </div>
+                        <div class="form-group">
+                            <label for="waterPump">Water Pump (1HP - 750W)</label>
+                            <input type="number" id="waterPump" min="0" value="1">
+                        </div>
+                    </div>
+                    <div class="appliance-row">
+                        <div class="form-group">
+                            <label for="iron">Electric Iron (1000W)</label>
+                            <input type="number" id="iron" min="0" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="computer">Computers/Laptops (150W)</label>
+                            <input type="number" id="computer" min="0" value="2">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="calculateBtn" class="btn btn-primary">
+                    <i class="fas fa-calculator"></i> Calculate System Requirements
+                </button>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        <div class="result-card" id="resultCard">
+            <h2>Recommended Solar System</h2>
+            <div class="system-size" id="systemSize">0 KW</div>
+            <div class="recommendation">
+                <p>Based on your appliance usage, we recommend installing a <strong id="recommendedSize">0 KW</strong> solar system to cover your daily energy needs.</p>
+                <p>This estimate accounts for 5 hours of effective sunlight per day and includes a 20% buffer for system efficiency.</p>
+            </div>
+
+            <div class="calculation-details">
+                <h4>Calculation Details:</h4>
+                <div class="detail-item">
+                    <span>Total Daily Consumption:</span>
+                    <span id="dailyConsumption">0 kWh</span>
+                </div>
+                <div class="detail-item">
+                    <span>Required Solar System:</span>
+                    <span id="requiredSystem">0 KW</span>
+                </div>
+                <div class="detail-item">
+                    <span>Efficiency Buffer (20%):</span>
+                    <span id="efficiencyBuffer">0 KW</span>
+                </div>
+                <div class="detail-item">
+                    <span>Recommended System:</span>
+                    <span id="finalSystem">0 KW</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <button class="btn btn-success" id="createQuotationBtn">
+                    <i class="fas fa-file-invoice-dollar"></i> Create Quotation for This System
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Setup logout button
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = 'index.html';
+                }
+            });
+        });
+
+        // Calculate system requirements
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            calculateSystemRequirements();
+        });
+
+        // Create quotation from calculated system
+        document.getElementById('createQuotationBtn').addEventListener('click', function() {
+            const systemSize = document.getElementById('systemSize').textContent;
+            const sizeNumber = systemSize.replace(' KW', '');
+            
+            // Save the calculated system size to localStorage
+            localStorage.setItem('calculatedSystemSize', sizeNumber);
+            
+            // Redirect to quotation form
+            window.location.href = 'quotation-form.html?fromCalculator=true&systemSize=' + sizeNumber;
+        });
+
+        // Main calculation function
+        function calculateSystemRequirements() {
+            try {
+                // Get all input values
+                const acCount = parseInt(document.getElementById('acCount').value) || 0;
+                const acHours = parseInt(document.getElementById('acHours').value) || 0;
+                
+                const fridgeCount = parseInt(document.getElementById('fridgeCount').value) || 0;
+                const fridgeWattage = parseInt(document.getElementById('fridgeSize').value) || 150;
+                
+                const bulbCount = parseInt(document.getElementById('bulbCount').value) || 0;
+                const bulbWattage = parseInt(document.getElementById('bulbWattage').value) || 9;
+                const bulbHours = parseInt(document.getElementById('bulbHours').value) || 0;
+                
+                const tvCount = parseInt(document.getElementById('tvCount').value) || 0;
+                const tvWattage = parseInt(document.getElementById('tvSize').value) || 80;
+                const tvHours = parseInt(document.getElementById('tvHours').value) || 0;
+                
+                const fanCount = parseInt(document.getElementById('fanCount').value) || 0;
+                const waterPump = parseInt(document.getElementById('waterPump').value) || 0;
+                const iron = parseInt(document.getElementById('iron').value) || 0;
+                const computer = parseInt(document.getElementById('computer').value) || 0;
+                const microwave = parseInt(document.getElementById('microwave').value) || 0;
+                const blender = parseInt(document.getElementById('blender').value) || 0;
+                const electricKettle = parseInt(document.getElementById('electricKettle').value) || 0;
+
+                // Appliance wattage reference
+                const applianceWattage = {
+                    ac: 1800,           // 1.5 Ton AC
+                    fan: 75,            // Ceiling fan
+                    waterPump: 750,     // 1HP water pump
+                    iron: 1000,         // Electric iron
+                    computer: 150,      // Desktop computer
+                    microwave: 600,     // Microwave oven
+                    blender: 300,       // Blender
+                    electricKettle: 1500 // Electric kettle
+                };
+
+                // Calculate daily watt-hours for each appliance
+                const acDaily = acCount * applianceWattage.ac * acHours;
+                const fridgeDaily = fridgeCount * fridgeWattage * 24; // Fridges run continuously
+                const bulbsDaily = bulbCount * bulbWattage * bulbHours;
+                const tvDaily = tvCount * tvWattage * tvHours;
+                const fanDaily = fanCount * applianceWattage.fan * 8; // Assuming 8 hours usage
+                const waterPumpDaily = waterPump * applianceWattage.waterPump * 2; // 2 hours usage
+                const ironDaily = iron * applianceWattage.iron * 0.5; // 30 minutes usage
+                const computerDaily = computer * applianceWattage.computer * 6; // 6 hours usage
+                const microwaveDaily = microwave * applianceWattage.microwave * 0.5; // 30 minutes
+                const blenderDaily = blender * applianceWattage.blender * 0.25; // 15 minutes
+                const kettleDaily = electricKettle * applianceWattage.electricKettle * 0.25; // 15 minutes
+
+                // Total daily watt-hours
+                const totalDailyWh = acDaily + fridgeDaily + bulbsDaily + tvDaily + 
+                                    fanDaily + waterPumpDaily + ironDaily + computerDaily +
+                                    microwaveDaily + blenderDaily + kettleDaily;
+
+                // Convert to kWh
+                const dailyKwh = totalDailyWh / 1000;
+
+                // Calculate system size (5 hours effective sunlight, 20% buffer)
+                const requiredSystem = dailyKwh / 5;
+                const efficiencyBuffer = requiredSystem * 0.2;
+                const finalSystemSize = Math.ceil((requiredSystem + efficiencyBuffer) * 2) / 2; // Round to nearest 0.5
+
+                // Display results
+                displayResults(dailyKwh, requiredSystem, efficiencyBuffer, finalSystemSize);
+
+            } catch (error) {
+                showMessage('Error calculating system requirements. Please check your inputs.', 'error');
+                console.error('Calculation error:', error);
+            }
+        }
+
+        // Display calculation results
+        function displayResults(dailyKwh, requiredSystem, efficiencyBuffer, finalSystemSize) {
+            document.getElementById('dailyConsumption').textContent = dailyKwh.toFixed(2) + ' kWh';
+            document.getElementById('requiredSystem').textContent = requiredSystem.toFixed(2) + ' KW';
+            document.getElementById('efficiencyBuffer').textContent = efficiencyBuffer.toFixed(2) + ' KW';
+            document.getElementById('finalSystem').textContent = finalSystemSize.toFixed(1) + ' KW';
+
+            document.getElementById('systemSize').textContent = finalSystemSize.toFixed(1) + ' KW';
+            document.getElementById('recommendedSize').textContent = finalSystemSize.toFixed(1) + ' KW';
+
+            // Show result card
+            document.getElementById('resultCard').style.display = 'block';
+
+            // Scroll to results
+document.getElementById('resultCard').scrollIntoView({ 
+    behavior: 'smooth',
+    block: 'start'
+});
+
+// Show message function
+function showMessage(message, type) {
+    const messageDiv = document.getElementById('message');
+    messageDiv.textContent = message;
+    messageDiv.className = `message ${type}`;
+    messageDiv.style.display = 'block';
+
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+        messageDiv.style.display = 'none';
+    }, 5000);
+}
+        }
+    </script>
+    <script src="js/api.js"></script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation History | Solar Quotation Generator</title>
+    <style>
+        :root {
+            --solar-yellow: #FFD700;
+            --solar-orange: #FF8C00;
+            --eco-green: #4CAF50;
+            --dark-blue: #0A2463;
+            --light-gray: #F5F5F5;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-blue);
+        }
+
+        .navbar {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .logout-btn {
+            background-color: var(--solar-orange);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--dark-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-blue);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--solar-orange);
+            outline: none;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: opacity 0.3s;
+            margin-top: 1.5rem;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--solar-orange), var(--solar-yellow));
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--eco-green);
+            color: white;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark-blue);
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.6em;
+            font-size: 0.75em;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+
+        .badge-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .badge-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .badge-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .badge-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .badge-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .badge-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .message.error {
+            background-color: #fee;
+            color: #dc3545;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.success {
+            background-color: #dfd;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .page-btn.active {
+            background: var(--solar-orange);
+            color: white;
+            border-color: var(--solar-orange);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                min-width: 100%;
+            }
+
+            .container {
+                padding: 0 0.5rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">Solar Quotation Generator</div>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="quotation-form.html">New Quotation</a>
+            <a href="quotation-history.html" class="active">History</a>
+            <a href="incomplete-quotations.html">Incomplete</a>
+            <a href="appliance-calculator.html">Calculator</a>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="card">
+            <h1>Quotation History</h1>
+            <p class="subtitle">View all your submitted quotations with filtering options.</p>
+
+            <div id="message" class="message"></div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="dateFrom">From Date</label>
+                    <input type="date" id="dateFrom">
+                </div>
+                <div class="filter-group">
+                    <label for="dateTo">To Date</label>
+                    <input type="date" id="dateTo">
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="draft">Draft</option>
+                        <option value="sent">Sent</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="search">Search Customer</label>
+                    <input type="text" id="search" placeholder="Customer name...">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="applyFilters">
+                <i class="fas fa-filter"></i> Apply Filters
+            </button>
+
+            <button class="btn btn-secondary" id="resetFilters">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+
+            <button class="btn btn-success" id="exportBtn">
+                <i class="fas fa-file-export"></i> Export to Excel
+            </button>
+
+            <!-- Quotations Table -->
+            <div style="margin-top: 2rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Quotation #</th>
+                            <th>Customer</th>
+                            <th>System Size</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Created Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="quotationTable">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-file-invoice"></i>
+                    <h3>No Quotations Found</h3>
+                    <p>No quotations match your filter criteria.</p>
+                    <button class="btn btn-primary" onclick="window.location.href='quotation-form.html'">
+                        <i class="fas fa-plus"></i> Create New Quotation
+                    </button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <h3>Loading quotations...</h3>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <!-- Pagination buttons will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Include API -->
+    <script src="js/api.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check authentication
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Setup logout
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = 'index.html';
+                }
+            });
+            
+            // Load quotations
+            await loadQuotations();
+            
+            // Setup filter buttons
+            document.getElementById('applyFilters').addEventListener('click', loadQuotations);
+            document.getElementById('resetFilters').addEventListener('click', resetFilters);
+            document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+            
+            // Setup search on enter
+            document.getElementById('search').addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    loadQuotations();
+                }
+            });
+        });
+
+        async function loadQuotations() {
+            try {
+                showLoading(true);
+                
+                // Get filter values
+                const dateFrom = document.getElementById('dateFrom').value;
+                const dateTo = document.getElementById('dateTo').value;
+                const status = document.getElementById('statusFilter').value;
+                const search = document.getElementById('search').value;
+                
+                // Get all quotations (in real app, you'd filter on server)
+                const response = await API.getQuotations();
+                let quotations = response.data.quotations;
+                
+                // Apply filters
+                if (status !== 'all') {
+                    quotations = quotations.filter(q => q.status === status);
+                }
+                
+                if (search) {
+                    quotations = quotations.filter(q => 
+                        q.customer_name.toLowerCase().includes(search.toLowerCase()) ||
+                        q.quotation_number.toLowerCase().includes(search.toLowerCase())
+                    );
+                }
+                
+                if (dateFrom) {
+                    const fromDate = new Date(dateFrom);
+                    quotations = quotations.filter(q => new Date(q.created_at) >= fromDate);
+                }
+                
+                if (dateTo) {
+                    const toDate = new Date(dateTo + 'T23:59:59');
+                    quotations = quotations.filter(q => new Date(q.created_at) <= toDate);
+                }
+                
+                // Sort by date (newest first)
+                quotations.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                
+                displayQuotations(quotations);
+                
+            } catch (error) {
+                showMessage('Error loading quotations: ' + error.message, 'error');
+                console.error('Error:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayQuotations(quotations) {
+            const table = document.getElementById('quotationTable');
+            const emptyState = document.getElementById('emptyState');
+            const loadingState = document.getElementById('loadingState');
+            
+            loadingState.style.display = 'none';
+            
+            if (!quotations || quotations.length === 0) {
+                table.innerHTML = '';
+                emptyState.style.display = 'block';
+                document.getElementById('pagination').style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            // Clear table
+            table.innerHTML = '';
+            
+            // Add rows
+            quotations.forEach(quotation => {
+                const row = document.createElement('tr');
+                
+                // Status badge
+                const statusClass = {
+                    'draft': 'badge-secondary',
+                    'sent': 'badge-info',
+                    'approved': 'badge-success',
+                    'rejected': 'badge-danger',
+                    'pending': 'badge-warning',
+                    'completed': 'badge-primary'
+                }[quotation.status] || 'badge-secondary';
+                
+                row.innerHTML = `
+                    <td><strong>${quotation.quotation_number}</strong></td>
+                    <td>${quotation.customer_name}</td>
+                    <td>${quotation.system_capacity} KW</td>
+                    <td>PKR ${quotation.grand_total}</td>                    <td><span class="badge ${statusClass}">${quotation.status}</span></td>
+                    <td>${new Date(quotation.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-sm btn-info view-btn" data-id="${quotation.id}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-warning edit-btn" data-id="${quotation.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-success pdf-btn" data-id="${quotation.id}">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </td>
+                `;
+                
+                table.appendChild(row);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    window.location.href = `generated-quotation.html?id=${id}`;
+                });
+            });
+            
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    window.location.href = `quotation-form.html?edit=${id}`;
+                });
+            });
+            
+            document.querySelectorAll('.pdf-btn').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const id = this.getAttribute('data-id');
+                    const btn = this;
+                    
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    btn.disabled = true;
+                    
+                    try {
+                        const result = await API.generatePDF(id);
+                        window.open(result.data.pdfUrl, '_blank');
+                        showMessage('PDF opened in new tab', 'success');
+                    } catch (error) {
+                        showMessage('Error: ' + error.message, 'error');
+                    } finally {
+                        btn.innerHTML = '<i class="fas fa-download"></i>';
+                        btn.disabled = false;
+                    }
+                });
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('search').value = '';
+            loadQuotations();
+        }
+
+        function exportToExcel() {
+            showMessage('Export feature will be available soon!', 'info');
+            // In real app, this would download an Excel file
+        }
+
+        function showLoading(show) {
+            const loadingState = document.getElementById('loadingState');
+            const table = document.getElementById('quotationTable');
+            
+            if (show) {
+                loadingState.style.display = 'block';
+                table.innerHTML = '';
+            } else {
+                loadingState.style.display = 'none';
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
